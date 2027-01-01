@@ -12,6 +12,7 @@ Copy train.npz, validation.npz, test.npz and smartphone_scenario.json from the c
 python -m pip install -r src/requirements.txt
 python src/train.py --aggregation sample --codec fp32 --out runs/fp32_101 --seed 101
 python src/train.py --aggregation sample --codec int8 --out runs/int8_101 --seed 101
+python src/train.py --aggregation sample --codec int4 --out runs/int4_101 --seed 101
 ```
 
 See `src/README.md` for the API, accounting scope, output artifacts, and extension points. The earlier `baseline.py` NumPy version is retained as a historical reference only; it does not implement the current phone-tier policy and is not an official submission starter.

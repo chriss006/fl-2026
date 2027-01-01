@@ -13,7 +13,7 @@ import time
 import numpy as np
 import torch
 from torch import nn
-from communication import MessageSizeMeter, TorchMessageCodec, Int8MessageCodec
+from communication import MessageSizeMeter, TorchMessageCodec, Int8MessageCodec, Int4MessageCodec
 from tracker import RunTracker, atomic_json
 
 class ActivityMLP(nn.Module):
@@ -139,7 +139,7 @@ def run(data, out, config, fractions=(.25, .5, 1.)):
         mask = train['client_id'] == client_id
         clients[client_id] = FedAvgClient(client_id, train['x'][mask], train['y'][mask], config)
     model = ActivityMLP(); server = FedAvgServer(config.aggregation)
-    codec = {"fp32": TorchMessageCodec, "int8": Int8MessageCodec}[config.codec]()
+    codec = {"fp32": TorchMessageCodec, "int8": Int8MessageCodec, "int4": Int4MessageCodec}[config.codec]()
     scenario_path = data / 'smartphone_scenario.json'
     scenario = json.loads(scenario_path.read_text())
     scenario_hash = hashlib.sha256(scenario_path.read_bytes()).hexdigest()
@@ -241,7 +241,7 @@ if __name__ == '__main__':
     parser.add_argument('--local-work-mode', choices=['one_epoch', 'allowance'], default='one_epoch')
     parser.add_argument('--work-fraction', type=float, default=1.0)
     parser.add_argument('--local-epochs', type=int, default=1)
-    parser.add_argument('--codec', choices=['fp32', 'int8'], default='fp32')
+    parser.add_argument('--codec', choices=['fp32', 'int8', 'int4'], default='fp32')
     parser.add_argument('--aggregation', choices=['uniform', 'sample'], default='uniform')
     args = parser.parse_args()
     run(args.data, args.out, Config(seed=args.seed, codec=args.codec, aggregation=args.aggregation, rounds=args.rounds,

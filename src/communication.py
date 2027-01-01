@@ -2,6 +2,7 @@
 No networking or access isolation is provided. All algorithm messages must use send().
 """
 import io
+import math
 import json
 import hashlib
 from pathlib import Path
@@ -101,3 +102,26 @@ class Int8MessageCodec(TorchMessageCodec):
             for name, (codes, scale) in message['model'].items()
         }
         return message
+
+
+class Int4MessageCodec(TorchMessageCodec):
+    """Symmetric per-tensor quantization to [-7, 7], packed low nibble first."""
+
+    def encode(self, message: dict) -> bytes:
+        packed = {}
+        for name, value in message['model'].items():
+            scale = (value.abs().max() / 7).clamp_min(torch.finfo(torch.float32).tiny)
+            codes = ((value.flatten() / scale).round().clamp(-7, 7) + 7).to(torch.uint8)
+            if codes.numel() % 2:
+                codes = torch.nn.functional.pad(codes, (0, 1))
+            data = codes[::2] | (codes[1::2] << 4)
+            packed[name] = (data, scale, tuple(value.shape))
+        return super().encode({**message, 'model': packed})
+
+    def decode(self, payload: bytes) -> dict:
+        message = super().decode(payload)
+        model = {}
+        for name, (data, scale, shape) in message['model'].items():
+            codes = torch.stack((data & 15, data >> 4), dim=1).flatten()
+            model[name] = (codes[:math.prod(shape)].float() - 7).reshape(shape) * scale
+        return {**message, 'model': model}

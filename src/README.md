@@ -14,6 +14,7 @@ python -m venv .venv
 python -m pip install -r src/requirements.txt
 python src/train.py --aggregation sample --codec fp32 --out runs/fp32_101 --seed 101
 python src/train.py --aggregation sample --codec int8 --out runs/int8_101 --seed 101
+python src/train.py --aggregation sample --codec int4 --out runs/int4_101 --seed 101
 ```
 
 Use a fresh/empty output directory per run. CPU only, one thread. Default FedAvg uses exactly one epoch, regardless of tier. For experiments that use the phone allowance instead, pass `--local-work-mode allowance`; optionally add `--work-fraction 0.5` to use half the allowance. `--work-fraction` applies only in allowance mode. Official evaluation uses seeds 101, 202, 303; one frozen algorithm/configuration applies to all seeds.

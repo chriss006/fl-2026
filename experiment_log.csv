@@ -1,3 +1,4 @@
 configuration_id,algorithm,configuration,seed,validation_accuracy,bytes,examples_processed,notes
-baseline,FedAvg,"local_work_mode=one_epoch; budget_bytes=4194304; scenario=smartphone_v2_one_epoch_reference",101,,,,
+baseline,FedAvg,"local_work_mode=one_epoch; budget_bytes=4194304; scenario=smartphone_v2_one_epoch_reference",101,0.667617678642273,3745450,8674,FP32 sample-weighted FedAvg 5 rounds with 146 local steps
 int8_101,FedAvg,"codec=int8; aggregation=sample; local_epochs=1; lr=0.03; batch_size=64",101,0.7410841584205627,4063910,33175,19 rounds with 559 local steps
+int4_101,FedAvg,codec=int4; aggregation=sample; local_epochs=1; lr=0.03; batch_size=64,101,0.6041369438171387,4091010,57415,33 rounds with 963 local steps
