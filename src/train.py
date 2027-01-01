@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 import platform
 import time
+from xml.parsers.expat import model
 import numpy as np
 import torch
 from torch import nn
@@ -33,6 +34,7 @@ class Config:
     local_work_mode: str = 'one_epoch'
     work_fraction: float = 1.0
     lr: float = .03
+    optimizer: str = "sgd"
     budget_bytes: int = 4 * 1024**2
     threads: int = 1
     local_epochs: int = 1
@@ -63,7 +65,15 @@ class FedAvgClient:
         model = ActivityMLP()
         model.load_state_dict(received_state)
         model.train()
-        optimizer = torch.optim.SGD(model.parameters(), lr=self.config.lr)
+        #optimizer = torch.optim.SGD(model.parameters(), lr=self.config.lr)
+
+        if self.config.optimizer == "sgd":
+            optimizer = torch.optim.SGD(model.parameters(), lr=self.config.lr)
+        elif self.config.optimizer == "adam":
+            optimizer = torch.optim.Adam(model.parameters(), lr=self.config.lr)
+        else:
+            raise ValueError(f"Unknown optimizer: {self.config.optimizer}")
+        
         steps = examples = 0
         while examples < target:
             order = torch.randperm(len(self.y), generator=self.generator)
@@ -243,6 +253,13 @@ if __name__ == '__main__':
     parser.add_argument('--local-epochs', type=int, default=1)
     parser.add_argument('--codec', choices=['fp32', 'int8', 'int4'], default='fp32')
     parser.add_argument('--aggregation', choices=['uniform', 'sample'], default='uniform')
+    parser.add_argument("--optimizer", choices=["sgd", "adam"], default="sgd")
+    parser.add_argument("--lr", type=float, default=0.03)
+    parser.add_argument("--batch-size", type=int, default=64)
+    
     args = parser.parse_args()
     run(args.data, args.out, Config(seed=args.seed, codec=args.codec, aggregation=args.aggregation, rounds=args.rounds,
-        budget_bytes=args.budget_bytes, local_work_mode=args.local_work_mode, work_fraction=args.work_fraction, local_epochs=args.local_epochs))
+        budget_bytes=args.budget_bytes, local_work_mode=args.local_work_mode, work_fraction=args.work_fraction, local_epochs=args.local_epochs,
+        optimizer=args.optimizer, 
+        lr=args.lr,
+        batch_size=args.batch_size,))
