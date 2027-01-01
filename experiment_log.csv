@@ -1,0 +1,3 @@
+configuration_id,algorithm,configuration,seed,validation_accuracy,bytes,examples_processed,notes
+baseline,FedAvg,"local_work_mode=one_epoch; budget_bytes=4194304; scenario=smartphone_v2_one_epoch_reference",101,,,,
+int8_101,FedAvg,"codec=int8; aggregation=sample; local_epochs=1; lr=0.03; batch_size=64",101,0.7410841584205627,4063910,33175,19 rounds with 559 local steps

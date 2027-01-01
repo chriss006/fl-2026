@@ -1,0 +1,16 @@
+.DS_Store
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.env*
+*.npz
+runs/
+results/
+*.pt
+*.pth
+submission*.csv
+.ipynb_checkpoints/
+/sample_submission.csv
+/smartphone_scenario.json
+/results.ipynb
